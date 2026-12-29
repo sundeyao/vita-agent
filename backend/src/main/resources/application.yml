@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: vita-agent
+  profiles:
+    active: local
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    async:
+      request-timeout: 120s
+  datasource:
+    url: jdbc:postgresql://localhost:5432/vita_agent
+    username: vita
+    password: vita123456
+    hikari:
+      connection-timeout: 5000
+  ai:
+    retry:
+      max-attempts: 1
+    model:
+      embedding: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+    openai:
+      api-key: unconfigured
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      chat:
+        completions-path: /v1/chat/completions
+        options:
+          model: qwen-plus
+          temperature: 0.2
+vita:
+  agent:
+    mode: simple
+mybatis-plus:
+  global-config:
+    banner: false
+server:
+  address: 127.0.0.1
+  port: 8080
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+    import: "optional:file:./src/main/resources/application-local.yml,optional:file:./backend/src/main/resources/application-local.yml"

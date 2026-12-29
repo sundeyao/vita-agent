@@ -1,0 +1,35 @@
+name: vita-agent
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: vita_agent
+      POSTGRES_USER: vita
+      POSTGRES_PASSWORD: vita123456
+      TZ: Asia/Shanghai
+      PGTZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/01_v0_core.sql:/docker-entrypoint-initdb.d/01_v0_core.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U vita -d vita_agent"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # 已有数据卷不会再运行 initdb。每次 compose up 补齐当天的演示打卡。
+  seed:
+    image: pgvector/pgvector:pg16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: vita123456
+      PGTZ: Asia/Shanghai
+    volumes:
+      - ./sql/01_v0_core.sql:/seed.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-h", "postgres", "-U", "vita", "-d", "vita_agent", "-f", "/seed.sql"]
+volumes:
+  pgdata:

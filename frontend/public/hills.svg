@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0.9" y2="0.3">
+      <stop stop-color="#e1f5ed"/><stop offset="1" stop-color="#dcf1ec"/>
+    </linearGradient>
+    <linearGradient id="fade"><stop stop-color="#e1f5ed"/><stop offset="1" stop-color="#e1f5ed" stop-opacity="0"/></linearGradient>
+    <g id="tree"><path d="M0 0L-7 21H-4L-10 34H10L4 21H7Z"/><path d="M0 32V40" stroke="currentColor" stroke-width="2"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H640V190H0Z"/>
+  <circle fill="#ffdc91" cx="514" cy="64" r="26"/>
+  <path fill="#f3fcf6" d="M365 66q10-9 23-7c9-19 33-21 42-5q16-5 23 7l18 5ZM546 43q8-7 18-6c9-13 24-13 29-4q13-2 21 10Z"/>
+  <path fill="#bce3d6" d="M70 190Q310 140 370 104T481 92Q526 107 570 76T650 53V190Z"/>
+  <path fill="#94d3be" d="M100 190Q271 161 351 129T495 119Q541 135 642 86V190Z"/>
+  <path fill="#62bba1" d="M293 190Q361 149 449 146T566 118Q603 97 640 102V190Z"/>
+  <g fill="#368e79" color="#368e79">
+    <use href="#tree" transform="translate(552 98) scale(.88)"/>
+    <use href="#tree" transform="translate(573 71) scale(1.65)"/>
+    <use href="#tree" transform="translate(601 78) scale(1.2)"/>
+    <use href="#tree" transform="translate(526 116) scale(.72)"/>
+  </g>
+  <path fill="#378f78" d="M345 190Q460 164 531 136T640 118V190Z"/>
+  <path fill="#207c6a" d="M490 190Q607 158 640 125V190Z"/>
+  <path fill="#fff2ce" d="M420 190Q482 172 543 167T551 152Q499 146 551 138Q518 147 567 149T564 170Q495 179 486 190Z"/>
+  <path fill="#79c7a8" d="M0 149Q170 102 329 158L422 190H0Z"/>
+  <path fill="#4fa88a" d="M0 178Q211 130 374 190H0Z"/>
+  <path fill="url(#fade)" d="M0 0H444V190H0Z"/>
+  <path stroke="#46947f" stroke-width="2" stroke-linecap="round" fill="none" d="M442 36q8-1 11 6q2-7 9-9m-42 11q5-1 8 4q1-4 6-6"/>
+</svg>

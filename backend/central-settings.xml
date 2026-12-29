@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 可通过 mvn -gs central-settings.xml 使用 Maven 内置的 Central 配置。 -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"/>
