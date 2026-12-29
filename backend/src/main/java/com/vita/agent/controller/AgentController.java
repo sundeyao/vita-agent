@@ -19,7 +19,8 @@ import java.io.UncheckedIOException;
 @RestController
 public class AgentController {
     public record ChatRequest(@NotBlank @Size(max = 128) String sessionId,
-                              @NotBlank @Size(max = 4000) String message) {}
+                              @NotBlank @Size(max = 4000) String message,
+                              String imageBase64) {}
 
     private final AgentOrchestrator agent;
     private final TracePublisher trace;

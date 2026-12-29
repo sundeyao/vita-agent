@@ -30,6 +30,7 @@ public class SseTraceSink implements TraceSink {
     @Override
     public void accept(AgentEvent event) {
         OutputStream stream = output.get();
+        if (stream == null) return; // 同步网关调用可能没有 HTTP 响应流。
         try {
             stream.write(("data: " + json.writeValueAsString(event) + "\n\n").getBytes(StandardCharsets.UTF_8));
             stream.flush();

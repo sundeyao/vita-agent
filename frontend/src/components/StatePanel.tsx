@@ -3,7 +3,9 @@ import { ArrowDown, ArrowUp, ClipboardPlus, Flame, RefreshCw, ShieldAlert, X, Dr
 import type { HealthState, Identity } from '../types/agent'
 import { getState } from '../api/client'
 
-export function StatePanel({ user, open, close }: { user: Identity; open: boolean; close: () => void }) {
+export function StatePanel({ user, open, close, healthVersion }: {
+  user: Identity; open: boolean; close: () => void; healthVersion: number
+}) {
   const [data, setData] = useState<HealthState>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -11,7 +13,6 @@ export function StatePanel({ user, open, close }: { user: Identity; open: boolea
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
     setError(false)
     getState(user, controller.signal).then(state => {
       if (!controller.signal.aborted) setData(state)
@@ -21,7 +22,7 @@ export function StatePanel({ user, open, close }: { user: Identity; open: boolea
       if (!controller.signal.aborted) setLoading(false)
     })
     return () => controller.abort()
-  }, [user, version])
+  }, [user, version, healthVersion])
 
   const p = data?.profile
   const abnormal = data?.exams.filter(e => e.status !== 'NORMAL') ?? []
@@ -32,10 +33,10 @@ export function StatePanel({ user, open, close }: { user: Identity; open: boolea
     <div className="panel-title">
       <ClipboardPlus />健康档案
       <button aria-label="刷新档案" title="刷新档案" className="icon-btn ml-auto" disabled={loading}
-        onClick={() => reload(v => v + 1)}><RefreshCw className={loading ? 'animate-spin' : ''} /></button>
+        onClick={() => { setLoading(true); reload(v => v + 1) }}><RefreshCw className={loading ? 'animate-spin' : ''} /></button>
       <button aria-label="关闭" className="show-profile icon-btn" onClick={close}><X /></button>
     </div>
-    {error ? <p className="empty">加载失败，请检查后端连接并刷新。</p>
+    {error && !data ? <p className="empty">加载失败，请检查后端连接并刷新。</p>
       : !data ? <p className="empty">正在读取档案…</p>
       : !p ? <p className="empty">当前身份暂无个人健康档案</p> : <>
         <section>

@@ -36,6 +36,10 @@ spring:
 vita:
   agent:
     mode: simple
+    models:
+      default: ${spring.ai.openai.chat.options.model}
+      fast: ${spring.ai.openai.chat.options.model}
+      strong: ${spring.ai.openai.chat.options.model}
 mybatis-plus:
   global-config:
     banner: false

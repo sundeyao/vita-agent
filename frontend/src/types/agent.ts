@@ -35,6 +35,9 @@ export interface AgentEvent {
     text?: string
     blocked?: boolean
     llmCalls?: number
+    promptVersion?: string
+    modelName?: string | null
+    usage?: { promptTokens: number | null; completionTokens: number | null; totalTokens: number | null } | null
     arguments?: unknown
     result?: unknown
     card?: { type: string; data: unknown }

@@ -17,6 +17,8 @@ export default function App() {
   const [trace, setTrace] = useState(() => window.innerWidth >= 1100)
   const [profile, setProfile] = useState(false)
   const [status, setStatus] = useState('等待请求')
+  const [healthVersion, setHealthVersion] = useState(0)
+  const refreshHealthState = () => setHealthVersion(v => v + 1)
 
   function reset(next = '等待请求') {
     setStatus(next)
@@ -45,8 +47,9 @@ export default function App() {
     </header>
     <main>
       {profile && <button className="scrim profile-mask" aria-label="关闭健康档案" onClick={() => setProfile(false)} />}
-      <StatePanel key={'state' + user.id} user={user} open={profile} close={() => setProfile(false)} />
-      <ChatPane key={user.id} user={user} reset={reset} status={setStatus}
+      <StatePanel key={'state' + user.id} user={user} open={profile} close={() => setProfile(false)}
+        healthVersion={healthVersion} />
+      <ChatPane key={user.id} user={user} reset={reset} status={setStatus} refreshHealthState={refreshHealthState}
         onEvent={event => setEvents(prev => [...prev, event])} />
       {trace && <>
         <button className="scrim trace-mask" aria-label="收起轨迹" onClick={() => setTrace(false)} />

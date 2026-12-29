@@ -1,4 +1,4 @@
-# VitaAgent V0
+# VitaAgent V0.1
 
 个人日常健康管理与体检指标解读的本地演示。左栏展示当前用户的档案和摄入进度，中栏支持流式对话，右栏展示本次请求的安全检查、工具调用、耗时与模型调用次数。仅供日常管理参考，无法诊断疾病、开药或推荐处方药。
 
@@ -19,6 +19,8 @@ docker compose -f docker/docker-compose.yml logs seed
 ```powershell
 docker compose -f docker/docker-compose.yml run --rm seed
 ```
+
+V0.1 的 `seed` 会接着执行 [体检唯一索引迁移](docker/sql/02_v0_1_exam_unique_idx.sql)。它复用 V0 的同列唯一约束，确保同一用户、日期和指标只有一条记录。已有 V0 数据卷也可直接执行上面的命令。
 
 ### 2. 按需配置百炼
 
@@ -87,19 +89,22 @@ Invoke-RestMethod "$base/agent/chat/stream" -Method Post -Headers $headers -Cont
 
 `GET /api/health/state` 返回 `Result`，其中 `data` 包含 `profile`、`exams`、`todayCalories`、`todaySaltG` 和空数组 `pendingApprovals`。无档案时 `profile` 为 null。`profile.taboos` 为 JSON 数组字符串。
 
-`POST /api/agent/chat/stream` 接收非空的 `sessionId`（最多 128 字符）和 `message`（最多 4000 字符）。响应为 `text/event-stream`，每个事件为一行 UTF-8 JSON 和一个空行。上述 PowerShell 示例在响应结束后展示完整内容，浏览器使用 fetch 和 ReadableStream 逐段展示。
+`POST /api/agent/chat/stream` 接收非空的 `sessionId`（最多 128 字符）和 `message`（最多 4000 字符）。可选的 `imageBase64` 允许省略、null 或空字符串。V0.1 忽略该字段，不解析图片，也不将它发送给模型或写入 Trace。响应为 `text/event-stream`，每个事件为一行 UTF-8 JSON 和一个空行。上述 PowerShell 示例在响应结束后展示完整内容，浏览器使用 fetch 和 ReadableStream 逐段展示。
 
 ```text
-data: {"traceId":"9dec4575-a4a5-4da3-a5fa-865d654afd11","type":"done","node":"end","payload":{"llmCalls":0},"durationMs":8,"timestamp":1735400000000}
+data: {"traceId":"9dec4575-a4a5-4da3-a5fa-865d654afd11","type":"done","node":"end","payload":{"llmCalls":0,"promptVersion":"health-assistant@v1","modelName":null,"usage":null},"durationMs":8,"timestamp":1735400000000}
 
 ```
 
 同一请求共享 UUID。`durationMs` 记录节点耗时，终止事件记录总耗时。`timestamp` 为 Unix 毫秒时间。输入检查通过 `guardrail.payload.blocked` 标记拦截。`thought` 只传执行状态。`tool_call.arguments`、`tool_result.result` 和 `token.text` 均位于 `payload` 中。`done` 或 `error` 结束流并携带 `llmCalls`，失败时附带 `message`。`citation` 与 `hitl_pause` 仅保留协议枚举。
+
+终止事件携带 `promptVersion`、`modelName` 和 `usage`。护栏拦截时保留编排器选定的模板版本，模型名为 null。仅当每轮都返回用量时才汇总输入、输出和总 Token 数，否则 `usage` 为 null。Trace 抽屉显示模型与模板徽标，前端收到 `done` 后静默刷新一次健康档案。
 
 ## 代码入口
 
 - [AGENTS.md](AGENTS.md) 固化业务范围、安全约束和扩展方式。
 - [数据库初始化](docker/sql/01_v0_core.sql) 使用三张只读业务表，无需手动启用向量扩展。
 - [后端](backend/src/main/java/com/vita/agent) 使用 Spring Boot 3.4.13、MyBatis-Plus Boot 3 Starter 3.5.12 与 PostgreSQL JDBC。`vita.agent.mode=simple` 选择编排器。输入检查与事件接收器分别通过 SPI 列表装配。
-- [编排器](backend/src/main/java/com/vita/agent/agent/orchestrator/SimpleToolAgentOrchestrator.java) 用 ChatClient 拉取流，在已绑定请求身份的工作线程调用 ToolCallingManager。每轮至多执行一次无参健康工具，并限制为两次模型请求。请求线程与工作线程都在 finally 清除上下文。
+- [编排器](backend/src/main/java/com/vita/agent/agent/orchestrator/SimpleToolAgentOrchestrator.java) 先执行护栏，再通过 `PromptRegistry` 加载 [health-assistant@v1](backend/src/main/resources/prompts/health-assistant-v1.md)。模板原文按版本缓存，`{{key}}` 在每次加载时替换。
+- [模型网关](backend/src/main/java/com/vita/agent/agent/gateway) 提供同步和流式调用。`vita.agent.models` 配置别名映射，`default`、`fast`、`strong` 初始均使用默认模型。网关在已绑定请求身份的工作线程执行工具。每次提问至多执行一次无参健康工具和两次模型请求。请求线程与工作线程都在 finally 清除上下文。
 - [前端](frontend/src) 使用 React 18、TypeScript、Tailwind CSS。新卡片通过 [CardRegistry](frontend/src/components/cards/CardRegistry.tsx) 注册，使用 `payload.card` 的 `type` 和 `data` 渲染。

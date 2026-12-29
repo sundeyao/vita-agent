@@ -19,3 +19,8 @@
 - 真实 API Key 只能写入已被 Git 忽略的 `backend/src/main/resources/application-local.yml`，严禁写入可提交文件、日志、轨迹或测试。示例仅使用占位符。
 - 全仓库使用 UTF-8，文档命令兼容 Windows PowerShell。使用 JDK 21、Maven 3.8.8、Node 20 与 npm。
 - 本次仅交付 V0。禁止提前实现 RAG、Multi-Agent Graph、Human-in-the-Loop 审批或自动化评测集。保留事件类型与空审批列表即可。
+
+## V0.1 架构硬性规范
+
+- 所有编排器与 SubAgent 必须通过 `ModelGateway` 调用大模型，禁止在业务编排层直接注入或硬耦合底层模型客户端。
+- 所有系统提示词必须放置在 `backend/src/main/resources/prompts/` 并通过 `PromptRegistry` 加载。禁止在 Java 代码中硬编码长段 Prompt。每次请求的 Trace 必须透出 `promptVersion` 与 `modelName`，未调用模型时 `modelName` 为 null。

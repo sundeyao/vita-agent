@@ -30,6 +30,7 @@ services:
       PGTZ: Asia/Shanghai
     volumes:
       - ./sql/01_v0_core.sql:/seed.sql:ro
-    command: ["psql", "-v", "ON_ERROR_STOP=1", "-h", "postgres", "-U", "vita", "-d", "vita_agent", "-f", "/seed.sql"]
+      - ./sql/02_v0_1_exam_unique_idx.sql:/exam-index.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-h", "postgres", "-U", "vita", "-d", "vita_agent", "-f", "/seed.sql", "-f", "/exam-index.sql"]
 volumes:
   pgdata:

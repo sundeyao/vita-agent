@@ -19,6 +19,8 @@ function step(event: AgentEvent) {
 export function TraceDrawer({ events, status, close }: { events: AgentEvent[]; status: string; close: () => void }) {
   const calls = events.reduce((n, e) => e.payload.llmCalls ?? n, 0)
   const blocked = events.some(e => e.payload.blocked)
+  const metadata = events.reduce<AgentEvent['payload']>((last, e) =>
+    e.payload.promptVersion ? e.payload : last, {})
   return <aside className="panel trace">
     <div className="panel-title"><GitBranch />执行轨迹
       <button className="icon-btn ml-auto" onClick={close} aria-label="收起 Trace"><PanelRightClose /></button>
@@ -29,6 +31,14 @@ export function TraceDrawer({ events, status, close }: { events: AgentEvent[]; s
         <b className={'calls ' + (blocked ? 'blocked' : '')}><Cpu size={14} />LLM Calls: {calls}</b>
       </div>
       <div className="trace-id">Trace ID <code>{events[0]?.traceId ?? '—'}</code></div>
+      {metadata.promptVersion && <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+        <span className="rounded bg-teal-50 px-2 py-1 text-teal-800 break-all" title="模型">
+          {metadata.modelName ?? '未调用模型'}
+        </span>
+        <span className="rounded bg-slate-100 px-2 py-1 text-slate-600 break-all" title="提示词版本">
+          {metadata.promptVersion}
+        </span>
+      </div>}
     </section>
     <section>
       <h3>节点时间轴</h3>

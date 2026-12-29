@@ -18,9 +18,10 @@ interface Props {
   reset: (status?: string) => void
   status: (status: string) => void
   onEvent: (event: AgentEvent) => void
+  refreshHealthState: () => void
 }
 
-export function ChatPane({ user, reset, status, onEvent }: Props) {
+export function ChatPane({ user, reset, status, onEvent, refreshHealthState }: Props) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -73,7 +74,10 @@ export function ChatPane({ user, reset, status, onEvent }: Props) {
           status('请求失败')
           update({ note: event.payload.message ?? '对话失败，请重试。' })
         }
-        if (event.type === 'done') status('已完成')
+        if (event.type === 'done') {
+          status('已完成')
+          refreshHealthState()
+        }
       })
     } catch (failure) {
       if (!controller.signal.aborted) {
